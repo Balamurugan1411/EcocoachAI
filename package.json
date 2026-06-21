@@ -5,7 +5,7 @@
   "main": "index.html",
   "scripts": {
     "dev": "vite --port 3000 --open",
-    "build": "vite build",
+    "build": "vite build --base=/EcocoachAI/",
     "preview": "vite preview"
   },
   "devDependencies": {
