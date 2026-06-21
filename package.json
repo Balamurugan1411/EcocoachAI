@@ -1,0 +1,17 @@
+{
+  "name": "ecocoach-ai",
+  "version": "1.0.0",
+  "description": "EcoCoach AI - Expert Climate Intelligence Assistant",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite --port 3000 --open",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^4.5.0"
+  },
+  "dependencies": {
+    "chart.js": "^4.5.1"
+  }
+}

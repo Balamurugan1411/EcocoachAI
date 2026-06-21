@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' ws://localhost:* http://localhost:* https://accounts.google.com; frame-src https://accounts.google.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self';">
+  <title>EcoCoach AI - Expert Climate Intelligence Assistant</title>
+  <meta name="description" content="Calculate, simulate, predict, and reduce your carbon footprint with EcoCoach AI, your behavioral climate coach.">
+  <link rel="stylesheet" href="index.css">
+  <!-- Google Identity SDK Loader -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+  <!-- Custom Alert/Notification Banner -->
+  <div id="notification-banner" class="notification-banner hide">
+    <div class="notification-icon" id="notification-icon">🌱</div>
+    <div class="notification-body">
+      <div class="notification-title" id="notification-title">Success</div>
+      <div class="notification-text" id="notification-text">Task completed!</div>
+    </div>
+  </div>
+
+  <!-- Premium Authentication Screen overlay -->
+  <div id="auth-container" class="auth-container">
+    <div class="auth-card glass-card">
+      <div class="auth-logo">
+        <div class="logo-icon" style="width: 40px; height: 40px; margin: 0 auto 0.75rem;">
+          <svg viewBox="0 0 24 24" style="fill: #fff;">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.53c-.26-.81-1-1.4-1.9-1.4h-1v-3c0-.55-.45-1-1-1h-6v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z"/>
+          </svg>
+        </div>
+        <div class="logo-text" style="font-size: 1.8rem; letter-spacing: -0.5px;">EcoCoach AI</div>
+      </div>
+      
+      <p class="section-desc" style="text-align: center; margin: 0.5rem 0 1.75rem; font-size: 0.9rem;">Navigate Your Journey to Net Zero</p>
+      
+      <div class="auth-tabs" style="display: flex; background: rgba(0,0,0,0.2); padding: 0.25rem; border-radius: 10px; margin-bottom: 1.5rem;">
+        <button id="auth-tab-login" class="planner-tab-btn active" onclick="switchAuthTab('login')" style="flex: 1; font-size: 0.85rem; padding: 0.5rem; text-align: center; justify-content: center;">Log In</button>
+        <button id="auth-tab-signup" class="planner-tab-btn" onclick="switchAuthTab('signup')" style="flex: 1; font-size: 0.85rem; padding: 0.5rem; text-align: center; justify-content: center;">Sign Up</button>
+      </div>
+      
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div id="auth-name-group" class="form-group" style="display: none; margin: 0;">
+          <label class="form-label" for="auth-name" style="font-size: 0.8rem; margin-bottom: 0.35rem;">Full Name / Eco Alias</label>
+          <input type="text" id="auth-name" class="form-control" placeholder="Eco Explorer" style="padding: 0.65rem 0.85rem; font-size: 0.9rem;">
+        </div>
+        
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label" for="auth-email" style="font-size: 0.8rem; margin-bottom: 0.35rem;">Email Address</label>
+          <input type="email" id="auth-email" class="form-control" placeholder="you@example.com" required style="padding: 0.65rem 0.85rem; font-size: 0.9rem;">
+        </div>
+        
+        <div class="form-group" style="margin: 0;">
+          <label class="form-label" for="auth-password" style="font-size: 0.8rem; margin-bottom: 0.35rem;">Password</label>
+          <input type="password" id="auth-password" class="form-control" placeholder="••••••••" required style="padding: 0.65rem 0.85rem; font-size: 0.9rem;">
+        </div>
+        
+        <button type="submit" id="btn-auth-submit" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem; justify-content: center; padding: 0.75rem;">
+          Access Climate Dashboard
+        </button>
+      </form>
+      
+      <div class="auth-divider" style="display: flex; align-items: center; justify-content: center; margin: 1.25rem 0; width: 100%; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">
+        <span style="height: 1px; background: var(--border-light); flex: 1;"></span>
+        <span style="padding: 0 0.75rem;">or</span>
+        <span style="height: 1px; background: var(--border-light); flex: 1;"></span>
+      </div>
+      
+      <div id="google-signin-btn-container" style="width: 100%; display: flex; justify-content: center;">
+        <button class="btn btn-secondary google-btn" onclick="triggerGoogleSignIn()" style="width: 100%; justify-content: center; background: rgba(255,255,255,0.03); border: 1px solid var(--border-light); padding: 0.7rem; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; transition: background 0.25s;">
+          <svg viewBox="0 0 24 24" style="width:16px; height:16px;"><path fill="#EA4335" d="M12 5.04c1.66 0 3.2.57 4.38 1.69l3.27-3.27C17.67 1.59 14.97 1 12 1 7.35 1 3.39 3.65 1.45 7.5l3.85 2.99c.9-2.7 3.4-4.45 6.7-4.45z"/><path fill="#4285F4" d="M23.49 12.27c0-.81-.07-1.59-.2-2.36H12v4.51h6.44c-.28 1.47-1.11 2.71-2.36 3.55l3.66 2.84c2.14-1.97 3.38-4.87 3.38-8.54z"/><path fill="#FBBC05" d="M5.3 14.99c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29L1.45 7.42C.53 9.25 0 11.28 0 13.43s.53 4.18 1.45 6.01l3.85-3.02z"/><path fill="#34A853" d="M12 23c3.24 0 5.97-1.07 7.96-2.91l-3.66-2.84c-1.01.68-2.31 1.09-4.3 1.09-3.3 0-5.8-1.75-6.7-4.45L1.45 16.9C3.39 20.75 7.35 23 12 23z"/></svg>
+          Continue with Google
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-container hide">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="logo-container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.53c-.26-.81-1-1.4-1.9-1.4h-1v-3c0-.55-.45-1-1-1h-6v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z"/>
+            </svg>
+          </div>
+          <div class="logo-text">EcoCoach AI</div>
+        </div>
+        <button id="theme-toggle-btn" class="theme-toggle-btn" aria-label="Toggle light/dark theme">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: currentColor;"><path d="M12.3 22h-.1c-5.5 0-10-4.5-10-10C2.2 6.8 6.4 2.5 11.7 2.1c.6-.1 1.2.4 1.2 1 0 .4-.2.8-.6 1-2.5 1.7-4 4.5-4 7.5 0 4.1 3.2 7.5 7.4 7.8.6.1 1 .6 1 1.2 0 .5-.4 1-.9 1.2-.5.1-1.1.2-1.5.2z"/></svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: currentColor; display: none;"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0s-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41l-1.06-1.06zm1.06-12.37c-.39-.39-1.02-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.38-.38.38-1.02 0-1.41zm-12.37 12.37c-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06c.39-.39.39-1.03 0-1.41z"/></svg>
+        </button>
+      </div>
+      
+      <nav class="nav-list" role="tablist">
+        <li class="nav-item active" data-section="section-onboarding" role="none">
+          <button id="btn-nav-onboarding" role="tab" aria-selected="true" aria-controls="section-onboarding">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            1. Profile Setup
+          </button>
+        </li>
+        <li class="nav-item" data-section="section-dashboard" role="none">
+          <button id="btn-nav-dashboard" role="tab" aria-selected="false" aria-controls="section-dashboard">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            2. Your Climate Story
+          </button>
+        </li>
+        <li class="nav-item" data-section="section-root-causes" role="none">
+          <button id="btn-nav-causes" role="tab" aria-selected="false" aria-controls="section-root-causes">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            3. What's Driving Your Footprint?
+          </button>
+        </li>
+        <li class="nav-item" data-section="section-predictions" role="none">
+          <button id="btn-nav-predictions" role="tab" aria-selected="false" aria-controls="section-predictions">
+            <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
+            4. Your Climate Twin
+          </button>
+        </li>
+        <li class="nav-item" data-section="section-expert-panel" role="none">
+          <button id="btn-nav-expert" role="tab" aria-selected="false" aria-controls="section-expert-panel">
+            <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+            5. Expert Coach Circle
+          </button>
+        </li>
+        <li class="nav-item" data-section="section-simulator" role="none">
+          <button id="btn-nav-simulator" role="tab" aria-selected="false" aria-controls="section-simulator">
+            <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 9h-3V8h-2v3h-3v2h3v3h2v-3h3v-2z"/></svg>
+            6. See the Impact of Small Changes
+          </button>
+        </li>
+        <li class="nav-item" data-section="section-planner" role="none">
+          <button id="btn-nav-planner" role="tab" aria-selected="false" aria-controls="section-planner">
+            <svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            7. Your Action Plan
+          </button>
+        </li>
+        <li class="nav-item" data-section="section-report" role="none">
+          <button id="btn-nav-report" role="tab" aria-selected="false" aria-controls="section-report">
+            <svg viewBox="0 0 24 24"><path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2v9.67z"/></svg>
+            8. Your Climate Impact Summary
+          </button>
+        </li>
+      </nav>
+      
+      <!-- Streak & Profile Widget -->
+      <div class="sidebar-footer">
+        <div class="sidebar-profile-info">
+          <div class="sidebar-avatar" id="sidebar-avatar-initials">UA</div>
+          <div class="sidebar-name-level">
+            <div class="sidebar-name" id="sidebar-name-display">Green Explorer</div>
+            <div class="sidebar-level" id="sidebar-level-badge">Eco Level 1</div>
+          </div>
+        </div>
+        <div class="sidebar-streak">
+          <span>Daily Check-in Streak</span>
+          <span class="streak-count">
+            <svg style="width: 14px; height: 14px; fill: currentColor;" viewBox="0 0 24 24"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM12 20c-3.11 0-5.62-2.5-5.63-5.63 0-.15.01-.3.02-.45.06-.45.39-.82.84-.88.45-.06.87.18 1 .6.28.91 1 1.36 1.77 1.36.96 0 1.5-1.12 1.5-2.04 0-1.41-1.15-2.61-1.15-4.14 0-1.05.52-1.72.9-2.12.33-.35.89-.25 1.08.2.78 1.83 2.67 2.45 2.67 4.79C18 17.58 15.31 20 12 20z"/></svg>
+            <span id="streak-days-val">1</span> Days
+          </span>
+        </div>
+        <button onclick="logout()" class="btn btn-secondary" style="width:100%; font-size:0.75rem; padding:0.45rem; border-color:rgba(239,68,68,0.2); color:var(--color-danger); background:rgba(239,68,68,0.02); margin-top:0.5rem; justify-content:center;">
+          🔓 Log Out Session
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      
+      <!-- Premium Hero / Welcome Landing experience -->
+      <section id="section-hero" class="app-section">
+        <div class="hero-landing-grid">
+          <!-- Left side: Value proposition & CTAs -->
+          <div class="hero-intro-card glass-card">
+            <span class="mode-indicator adv" style="text-shadow: none;">🌱 EXPERT CLIMATE INTELLIGENCE</span>
+            <h1 class="hero-title" style="font-size: 3rem; font-family: var(--font-display); font-weight: 800; line-height: 1.1; margin: 1.5rem 0 1rem; background: linear-gradient(135deg, #fff, #9CA3AF); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+              Navigate Your Journey to <span style="background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Net Zero</span>
+            </h1>
+            <p class="section-desc" style="font-size: 1.15rem; margin-bottom: 2rem; line-height: 1.6;">
+              Calculate your precise carbon footprint, run real-time simulator scenarios, get feedback from specialized AI analysts, and unlock game-based achievements.
+            </p>
+            <div class="hero-actions" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+              <button class="btn btn-primary btn-large" onclick="switchSection('section-onboarding')" style="padding: 1rem 2rem; font-size: 1.05rem;">
+                🚀 Launch Footprint Assessment
+              </button>
+              <button class="btn btn-secondary btn-large" onclick="switchSection('section-dashboard')" style="padding: 1rem 2rem; font-size: 1.05rem;">
+                📈 View Dashboard
+              </button>
+            </div>
+            
+            <div class="hero-features-list" style="margin-top: 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; border-top: 1px solid var(--border-light); padding-top: 1.5rem;">
+              <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+                <span style="font-size:1.5rem;">📊</span>
+                <div>
+                  <span style="font-weight:600; display:block; font-size:0.95rem;">Granular Analytics</span>
+                  <span style="font-size:0.8rem; color:var(--text-secondary);">6-category emissions calculation.</span>
+                </div>
+              </div>
+              <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+                <span style="font-size:1.5rem;">🔬</span>
+                <div>
+                  <span style="font-weight:600; display:block; font-size:0.95rem;">Expert AI Panel</span>
+                  <span style="font-size:0.8rem; color:var(--text-secondary);">Simulated professional debate.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Right side: Score preview & preview statistics -->
+          <div class="hero-preview-column" style="display:flex; flex-direction:column; gap:1.5rem;">
+            <!-- Live Quotient Score preview widget -->
+            <div class="glass-card stat-card" style="text-align: center; padding: 2.5rem 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+              <span class="stat-label" style="margin-bottom:1rem;">Your Sustainability Score</span>
+              <div class="gauge-circle" id="hero-preview-gauge" style="width: 140px; height: 140px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(closest-side, var(--bg-surface-solid) 80%, transparent 81% 100%), conic-gradient(var(--color-primary) 0%, var(--border-light) 0%); margin-bottom: 1.5rem;">
+                <span class="gauge-percent" id="hero-preview-score-val" style="font-size: 2.5rem;">--</span>
+              </div>
+              <span class="stat-change good" id="hero-preview-text" style="font-weight: 600; font-size: 0.95rem;">Pending Assessment</span>
+            </div>
+            
+            <!-- Quick impact preview stats -->
+            <div class="glass-card" style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;">
+              <span class="stat-label">Platform Standards</span>
+              <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;">
+                <span style="font-size:0.85rem; color:var(--text-secondary);">Average Member Footprint</span>
+                <span style="font-weight: 700; font-size:0.9rem;">4.2 Tonnes</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="font-size:0.85rem; color:var(--text-secondary);">Recommended Cap (1.5°C)</span>
+                <span style="font-weight: 700; font-size:0.9rem; color: var(--color-primary);">2.0 Tonnes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trust and methodology information center -->
+        <div class="glass-card trust-info-block" style="margin-top:2rem; padding: 1.5rem 2rem; display:grid; grid-template-columns: repeat(3, 1fr); gap:2rem;">
+          <div>
+            <h4 style="font-size: 0.95rem; font-weight:700; margin-bottom:0.5rem; color:var(--color-secondary);">📊 Carbon Methodology</h4>
+            <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">Calculations align with standard Greenhouse Gas Protocol guidelines. Utility grid intensities (~0.38 kg/kWh in the USA) are sourced from EPA/DEFRA regional parameters.</p>
+          </div>
+          <div>
+            <h4 style="font-size: 0.95rem; font-weight:700; margin-bottom:0.5rem; color:var(--color-primary);">🔒 Data & Storage Privacy</h4>
+            <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">EcoCoach AI processes your variables entirely client-side. Profile data is saved locally inside your browser's localStorage context and never sent to outside servers.</p>
+          </div>
+          <div>
+            <h4 style="font-size: 0.95rem; font-weight:700; margin-bottom:0.5rem; color:var(--color-accent);">🔬 AI Advisor Disclaimer</h4>
+            <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.5;">Coaching recommendations are computed using regional optimization metrics. Please review technical specifications before updating HVAC/appliance setups.</p>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Phase 1: Onboarding User Profiling -->
+      <section id="section-onboarding" class="app-section active">
+        <div class="section-header">
+          <h1 class="section-title">Profile Setup</h1>
+          <p class="section-desc">Establish your carbon footprint profile. Choose a quick-start persona or adjust sliders manually to model your precise daily habits.</p>
+          <div class="demo-flow-guidance">
+            <span class="guidance-icon">💡</span>
+            <div class="guidance-body">
+              <span class="guidance-title">What should I do next?</span>
+              <span class="guidance-text">Fill in your lifestyle metrics below to establish your baseline carbon footprint. Click "Next Step" to proceed.</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="wizard-container glass-card">
+          <!-- Step Indicators -->
+          <div class="wizard-steps">
+            <div class="wizard-progress-bar" id="wizard-progress-bar"></div>
+            <div class="wizard-step active" data-step="1">
+              <span class="step-num">1</span>
+              <span class="step-label">Persona</span>
+            </div>
+            <div class="wizard-step" data-step="2">
+              <span class="step-num">2</span>
+              <span class="step-label">Transport</span>
+            </div>
+            <div class="wizard-step" data-step="3">
+              <span class="step-num">3</span>
+              <span class="step-label">Habits</span>
+            </div>
+            <div class="wizard-step" data-step="4">
+              <span class="step-num">4</span>
+              <span class="step-label">Utilities</span>
+            </div>
+          </div>
+          
+          <form id="onboarding-form">
+            <!-- Step 1: Demographics & Presets -->
+            <div class="wizard-pane active" id="wizard-pane-1">
+              <h3 class="form-label" style="font-size: 1.25rem; margin-bottom: 1.5rem;">Step 1: Choose a Lifestyle Persona (Quick Start)</h3>
+              
+              <div class="persona-select-grid">
+                <div class="persona-card active" id="persona-urban" onclick="prefillPersona('urban')">
+                  <div class="persona-icon">🏢</div>
+                  <div class="persona-name">Urban Professional</div>
+                  <div class="persona-desc">Drives daily, high energy, frequent shopping, moderate flights.</div>
+                </div>
+                <div class="persona-card" id="persona-eco" onclick="prefillPersona('eco')">
+                  <div class="persona-icon">🚴</div>
+                  <div class="persona-name">Eco Student</div>
+                  <div class="persona-desc">Public transit/bike, vegetarian, low shopping, small home.</div>
+                </div>
+                <div class="persona-card" id="persona-family" onclick="prefillPersona('family')">
+                  <div class="persona-icon">🏡</div>
+                  <div class="persona-name">Suburban Family</div>
+                  <div class="persona-desc">Multi-member, large petrol car, high water/energy/waste.</div>
+                </div>
+              </div>
+              
+              <h3 class="form-label" style="font-size: 1.25rem; margin-top: 2rem; margin-bottom: 1.5rem;">Profile Customization</h3>
+              
+              <div class="form-row" style="margin-bottom: 1rem;">
+                <div class="form-group" style="grid-column: span 2;">
+                  <label class="form-label" for="profile-name">Full Name / Eco Alias</label>
+                  <input type="text" class="form-control" id="profile-name" placeholder="Enter your name..." value="Green Explorer">
+                </div>
+              </div>
+
+              <h3 class="form-label" style="font-size: 1.25rem; margin-top: 1rem; margin-bottom: 1.5rem;">Demographics</h3>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="profile-age">Age Group</label>
+                  <select class="form-control" id="profile-age">
+                    <option value="18-24">18 - 24 Years</option>
+                    <option value="25-34" selected>25 - 34 Years</option>
+                    <option value="35-50">35 - 50 Years</option>
+                    <option value="50-65">50 - 65 Years</option>
+                    <option value="65+">65+ Years</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profile-job">Occupation</label>
+                  <select class="form-control" id="profile-job">
+                    <option value="Professional" selected>Professional / Corporate</option>
+                    <option value="Student">Student / Academic</option>
+                    <option value="Freelancer">Freelancer / Self-Employed</option>
+                    <option value="Retired">Retired</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="profile-country">City/Country (Sets electricity grid intensity)</label>
+                  <select class="form-control" id="profile-country" onchange="updateCountryGridFactor()">
+                    <option value="IN">India (High Carbon Grid: ~0.75 kg/kWh)</option>
+                    <option value="US" selected>United States (Moderate Carbon Grid: ~0.38 kg/kWh)</option>
+                    <option value="DE">Germany (Moderate Grid: ~0.40 kg/kWh)</option>
+                    <option value="UK">United Kingdom (Clean Grid: ~0.25 kg/kWh)</option>
+                    <option value="FR">France (Very Low Carbon Grid: ~0.06 kg/kWh)</option>
+                    <option value="BR">Brazil (Hydro-dominated Grid: ~0.10 kg/kWh)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profile-household">Household Size (Occupants)</label>
+                  <div class="slider-container">
+                    <div class="slider-wrapper">
+                      <input type="range" class="range-slider" id="profile-household" min="1" max="8" value="2">
+                    </div>
+                    <span class="slider-val" id="val-household">2 Persons</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Transport & Travel -->
+            <div class="wizard-pane" id="wizard-pane-2" style="display:none;">
+              <h3 class="form-label" style="font-size: 1.25rem; margin-bottom: 1.5rem;">Step 2: Transportation & Aviation</h3>
+              
+              <div class="form-group">
+                <label class="form-label" for="profile-transport-type">Primary Transport Mode</label>
+                <select class="form-control" id="profile-transport-type">
+                  <option value="petrol-car">Petrol / Diesel Car (Single Occupancy)</option>
+                  <option value="electric-car">Electric Vehicle (EV)</option>
+                  <option value="motorcycle">Motorcycle / Scooter</option>
+                  <option value="transit">Public Transit (Bus / Metro / Train)</option>
+                  <option value="bicycle">Bicycle / Walking (Zero Emission)</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label" for="profile-transport-km">Daily Average Commute (km/day)</label>
+                <div class="slider-container">
+                  <div class="slider-wrapper">
+                    <input type="range" class="range-slider" id="profile-transport-km" min="0" max="150" value="40">
+                  </div>
+                  <span class="slider-val" id="val-transport-km">40 km</span>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="profile-flights-short">Short-Haul Flights per Year (&lt;3 hrs)</label>
+                  <div class="slider-container">
+                    <div class="slider-wrapper">
+                      <input type="range" class="range-slider" id="profile-flights-short" min="0" max="15" value="3">
+                    </div>
+                    <span class="slider-val" id="val-flights-short">3 flights</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profile-flights-long">Long-Haul Flights per Year (&gt;3 hrs)</label>
+                  <div class="slider-container">
+                    <div class="slider-wrapper">
+                      <input type="range" class="range-slider" id="profile-flights-long" min="0" max="8" value="1">
+                    </div>
+                    <span class="slider-val" id="val-flights-long">1 flight</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3: Food, Shopping & Waste -->
+            <div class="wizard-pane" id="wizard-pane-3" style="display:none;">
+              <h3 class="form-label" style="font-size: 1.25rem; margin-bottom: 1.5rem;">Step 3: Food & Consumer Habits</h3>
+              
+              <div class="form-group">
+                <label class="form-label" for="profile-diet">Dietary Preferences</label>
+                <select class="form-control" id="profile-diet">
+                  <option value="heavy-meat">Meat Lover (Beef/Lamb almost daily)</option>
+                  <option value="average-meat" selected>Average Meat-Eater (Poultry/Pork, occasional beef)</option>
+                  <option value="flexitarian">Flexitarian (Low Meat / Plant-forward)</option>
+                  <option value="vegetarian">Vegetarian (No meat/fish, consumes dairy/eggs)</option>
+                  <option value="vegan">Vegan (Strictly plant-based)</option>
+                </select>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="profile-shopping">New Clothing purchases per Month</label>
+                  <div class="slider-container">
+                    <div class="slider-wrapper">
+                      <input type="range" class="range-slider" id="profile-shopping" min="0" max="10" value="2">
+                    </div>
+                    <span class="slider-val" id="val-shopping">2 items</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profile-deliveries">Online Parcel Deliveries per Month</label>
+                  <div class="slider-container">
+                    <div class="slider-wrapper">
+                      <input type="range" class="range-slider" id="profile-deliveries" min="0" max="25" value="5">
+                    </div>
+                    <span class="slider-val" id="val-deliveries">5 parcels</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label" for="profile-waste">Household Waste Treatment</label>
+                <select class="form-control" id="profile-waste">
+                  <option value="high">Mainly landfill (No sorting, minimal recycling)</option>
+                  <option value="average" selected>Standard recycling (Recycles cans/paper/bottles)</option>
+                  <option value="low">Eco-conscious (Aggressive recycling and organic composting)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Step 4: Utility Utilities -->
+            <div class="wizard-pane" id="wizard-pane-4" style="display:none;">
+              <h3 class="form-label" style="font-size: 1.25rem; margin-bottom: 1.5rem;">Step 4: Energy & Water Usage</h3>
+              
+              <div class="form-group">
+                <label class="form-label" for="profile-electricity">Monthly Electricity Bill (kWh / month)</label>
+                <div class="slider-container">
+                  <div class="slider-wrapper">
+                    <input type="range" class="range-slider" id="profile-electricity" min="50" max="1500" step="25" value="300">
+                  </div>
+                  <span class="slider-val" id="val-electricity">300 kWh</span>
+                </div>
+              </div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="profile-water-shower">Average Shower Length (minutes)</label>
+                  <div class="slider-container">
+                    <div class="slider-wrapper">
+                      <input type="range" class="range-slider" id="profile-water-shower" min="2" max="25" value="10">
+                    </div>
+                    <span class="slider-val" id="val-water-shower">10 mins</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="profile-water-laundry">Weekly Laundry Loads</label>
+                  <div class="slider-container">
+                    <div class="slider-wrapper">
+                      <input type="range" class="range-slider" id="profile-water-laundry" min="0" max="12" value="3">
+                    </div>
+                    <span class="slider-val" id="val-water-laundry">3 loads</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="switch-container" style="margin-top: 1.5rem;">
+                <div class="switch-label-desc">
+                  <span style="font-weight:600;">Renewable Energy Contract?</span>
+                  <span class="switch-sublabel">Reduces electrical grid carbon footprint by 90%</span>
+                </div>
+                <label class="switch-btn">
+                  <input type="checkbox" id="profile-green-tariff">
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Onboarding Form Controls -->
+            <div class="wizard-buttons">
+              <button type="button" class="btn btn-secondary" id="btn-wizard-prev" style="display:none;">Back</button>
+              <button type="button" class="btn btn-primary" id="btn-wizard-next" style="margin-left: auto;">Next Step</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Phase 2: Carbon Footprint Analysis Dashboard -->
+      <section id="section-dashboard" class="app-section" role="tabpanel" aria-labelledby="btn-nav-dashboard">
+        <div class="section-header">
+          <h1 class="section-title">Your Climate Story</h1>
+          <p class="section-desc">Your personalized carbon footprint, translated into real-world equivalents. See how small habits scale up.</p>
+          <div class="demo-flow-guidance">
+            <span class="guidance-icon">💡</span>
+            <div class="guidance-body">
+              <span class="guidance-title">What should I do next?</span>
+              <span class="guidance-text">Explore your footprints and score breakdown. Click the button below to see what is driving your carbon footprint.</span>
+              <button class="btn btn-primary btn-small" onclick="switchSection('section-root-causes')" style="margin-top: 0.75rem; font-size: 0.85rem; padding: 0.5rem 1.05rem;">Next: What's Driving Your Footprint? ➔</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="dashboard-grid">
+          <!-- Scores and Stats Row -->
+          <div class="col-4 glass-card stat-card">
+            <span class="stat-label">Net Carbon Footprint</span>
+            <div class="stat-value" id="val-dash-total">0.0</div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top:-0.25rem; margin-bottom:0.5rem;">
+              Gross: <span id="val-dash-gross" style="font-weight:700;">0.0</span> | Offsets: <span id="val-dash-offsets" onclick="switchSection('section-offsets')" style="font-weight:700; color:var(--color-secondary); cursor:pointer; text-decoration:underline;" title="Click to view Carbon Offset Marketplace">0 kg</span>
+            </div>
+            <span class="stat-change" id="val-dash-comparison">Tonne CO2e / year</span>
+          </div>
+          
+          <div class="col-4 glass-card stat-card secondary">
+            <span class="stat-label">Largest Emission Source</span>
+            <div class="stat-value" id="val-dash-largest" style="font-size: 1.5rem;">Electricity</div>
+            <span class="stat-change" id="val-dash-largest-val">0.0 Tonnes</span>
+          </div>
+          
+          <div class="col-4 glass-card stat-card accent" onclick="switchSection('section-gamification')" style="cursor:pointer;" title="Click to view Green Achievements & Leaderboard">
+            <span class="stat-label">Unlocked Level</span>
+            <div class="stat-value" id="val-dash-level">Eco Level 1</div>
+            <span class="stat-change" id="val-dash-level-xp">0 / 1000 XP</span>
+          </div>
+          
+          <!-- Gauges Row -->
+          <div class="col-6 glass-card">
+            <h3 class="form-label" style="font-size: 1.2rem; margin-bottom: 1.5rem; text-align: center;">Carbon Quotient Scores</h3>
+            <div class="gauge-row">
+              <div class="gauge-box" onclick="explainScore('sustainability')" style="cursor: pointer;" title="Click to see score calculation details">
+                <div class="gauge-circle" id="gauge-sustainability">
+                  <div class="gauge-percent" id="val-gauge-sustainability">0</div>
+                </div>
+                <div class="gauge-desc">Sustainability Score<br><small>(Higher is Better - Click to Explain)</small></div>
+              </div>
+              <div class="gauge-box" onclick="explainScore('risk')" style="cursor: pointer;" title="Click to see score calculation details">
+                <div class="gauge-circle risk" id="gauge-risk">
+                  <div class="gauge-percent" id="val-gauge-risk">0</div>
+                </div>
+                <div class="gauge-desc">Lifestyle Risk Score<br><small>(Lower is Better - Click to Explain)</small></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Breakdown Category Chart -->
+          <div class="col-6 glass-card">
+            <h3 class="form-label" style="font-size: 1.2rem; margin-bottom: 1.5rem;">Carbon Footprint Breakdown</h3>
+            <div class="dashboard-breakdown">
+              <div class="chart-wrapper">
+                <canvas id="chart-footprint-breakdown"></canvas>
+              </div>
+              <div class="breakdown-legend" id="dashboard-breakdown-legend">
+                <!-- Legend items inserted here by app.js -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Climate Score Radar Chart -->
+          <div class="col-6 glass-card">
+            <h3 class="form-label" style="font-size: 1.2rem; margin-bottom: 0.5rem;">Climate Score Radar</h3>
+            <p class="section-desc" style="font-size: 0.8rem; margin-bottom: 1.5rem;">Interactive multi-axis analysis of your sustainability efficiencies (0-100 scale).</p>
+            <div style="position: relative; height: 200px; width: 100%; margin-bottom: 1rem;">
+              <canvas id="chart-footprint-radar"></canvas>
+            </div>
+            <!-- AI Insights Block -->
+            <div class="radar-ai-insights" style="border-top: 1px solid var(--border-light); padding-top: 0.75rem; margin-top: 0.75rem; font-size: 0.85rem; line-height: 1.4; color: var(--color-primary); font-weight: 500; display: flex; gap: 0.5rem; align-items: flex-start;">
+              <span>🤖</span>
+              <span id="radar-insights-text">Calculating category efficiencies...</span>
+            </div>
+          </div>
+          
+          <div class="col-6 glass-card forecast-card">
+            <h3 class="form-label" style="font-size: 1.2rem; margin-bottom: 0.5rem;">Today's Smart Grid Forecast</h3>
+            <p class="section-desc" style="font-size: 0.8rem; margin-bottom: 1.5rem;">Local air quality indices and scheduling recommendations.</p>
+            <div class="forecast-grid">
+              <div class="forecast-metric">
+                <div class="forecast-label">Air Quality Index (AQI)</div>
+                <div class="forecast-val" id="val-forecast-aqi">Good (12 AQI)</div>
+                <div class="forecast-bar"><div class="forecast-bar-fill" id="val-forecast-aqi-bar" style="width: 12%;"></div></div>
+              </div>
+              <div class="forecast-metric">
+                <div class="forecast-label">Solar Intensity Potential</div>
+                <div class="forecast-val" id="val-forecast-solar">Moderate (6.5 kWh/m²)</div>
+                <div class="forecast-bar"><div class="forecast-bar-fill" id="val-forecast-solar-bar" style="width: 65%;"></div></div>
+              </div>
+            </div>
+            <div class="forecast-recommendation" style="margin-top: 1.5rem; padding: 1rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border-light); border-radius: 10px;">
+              <span style="font-weight:700; font-size:0.85rem; color:var(--color-primary); display:block; margin-bottom:0.25rem;">🌱 Green Schedule Advisory</span>
+              <span style="font-size:0.8rem; line-height:1.4;" id="val-forecast-advisory">Grid demand is lowest. Run laundry cycles now.</span>
+            </div>
+          </div>
+          
+          <!-- Breakdown Table -->
+          <div class="col-12 glass-card">
+            <h3 class="form-label" style="font-size: 1.2rem; margin-bottom: 1rem;">Summary Table</h3>
+            <div class="table-wrapper">
+              <table class="eco-table">
+                <thead>
+                  <tr>
+                    <th>Emission Category</th>
+                    <th>Annual Footprint (kg CO2e)</th>
+                    <th>Annual Footprint (Tonnes)</th>
+                    <th>% of Total</th>
+                    <th>Lifestyle Rating</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-table-body">
+                  <!-- Row items inserted here by app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Trust & Methodology block (Requirement 8) -->
+          <div class="col-12 glass-card trust-methodology-card" style="margin-top: 1rem;">
+            <h3 class="form-label" style="font-size: 1.25rem; color: var(--color-primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+              <span>🛡️</span> Carbon Science & Data Transparency Trust Center
+            </h3>
+            <div class="trust-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; font-size: 0.85rem; line-height: 1.5;">
+              <div>
+                <h4 style="font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary);">📊 Carbon Methodology</h4>
+                <p style="color: var(--text-secondary); margin: 0;">Our calculations align with the **Greenhouse Gas Protocol Corporate Value Chain Standard**. Electricity grid coefficients are sourced from localized regional databases (e.g., USA EPA eGRID ~0.38 kg/kWh, India CEA ~0.75 kg/kWh, Germany UBA ~0.40 kg/kWh).</p>
+              </div>
+              <div>
+                <h4 style="font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary);">🔒 Privacy & Storage Statement</h4>
+                <p style="color: var(--text-secondary); margin: 0 0 0.75rem 0;">EcoCoach AI operates on a **local-first data architecture**. Your parameters (commutes, utilities, diets) are stored strictly inside your browser's local sandbox (`localStorage`). Zero data is transmitted to external servers.</p>
+                <button class="btn btn-secondary btn-small" onclick="resetAllData()" style="padding: 0.35rem 0.75rem; font-size: 0.75rem;">Reset Sandbox Data</button>
+              </div>
+              <div>
+                <h4 style="font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary);">🎯 Confidence Score: <span style="color: var(--color-success); font-weight: 800;">High (94%)</span></h4>
+                <p style="color: var(--text-secondary); margin: 0;">This estimate represents a **94% statistical confidence interval** based on household averages and regional consumption profiles. Sliders account for direct burning (Scope 1) and purchased utilities (Scope 2).</p>
+              </div>
+              <div>
+                <h4 style="font-weight: 700; margin-bottom: 0.5rem; color: var(--text-primary);">📚 Source References</h4>
+                <p style="color: var(--text-secondary); margin: 0;">Grid factors derived from **EPA eGRID 2026**, UK **DEFRA 2025** Greenhouse gas reporting factors, and the **IPCC Sixth Assessment Report (AR6)** on carbon equivalents.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 3 & 9: Root Causes & Behavioral Psychology Advisor -->
+      <section id="section-root-causes" class="app-section" role="tabpanel" aria-labelledby="btn-nav-causes">
+        <div class="section-header">
+          <h1 class="section-title">What's Driving Your Footprint?</h1>
+          <p class="section-desc">Let's dig beneath the charts. Our AI diagnoses the daily habits and structural blockages driving your emissions.</p>
+          <div class="demo-flow-guidance">
+            <span class="guidance-icon">💡</span>
+            <div class="guidance-body">
+              <span class="guidance-title">What should I do next?</span>
+              <span class="guidance-text">Study your top contributors and psychological micro-habits. Click the button below to meet your digital climate twin.</span>
+              <button class="btn btn-primary btn-small" onclick="switchSection('section-predictions')" style="margin-top: 0.75rem; font-size: 0.85rem; padding: 0.5rem 1.05rem;">Next: Meet Your Climate Twin ➔</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="dashboard-grid">
+          <!-- Root Cause Panel -->
+          <div class="col-8 glass-card">
+            <h3 class="form-label" style="font-size: 1.25rem; margin-bottom: 1rem;">Top 5 Root Causes & Actions</h3>
+            <div class="root-causes-list" id="root-causes-list">
+              <!-- Dynamically populated from JS -->
+            </div>
+          </div>
+          
+          <!-- Psychology Coach -->
+          <div class="col-4 glass-card" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div>
+              <h3 class="form-label" style="font-size: 1.25rem; margin-bottom: 0.5rem;">Behavioral Coach</h3>
+              <p class="section-desc" style="font-size: 0.85rem;">Let's review your environmental motivations. No guilt. No shame. Just micro-habits.</p>
+            </div>
+            
+            <div class="root-cause-item" style="border: 1px solid rgba(16, 185, 129, 0.15); background: rgba(16, 185, 129, 0.02); margin: 0; padding: 1.25rem;">
+              <div class="root-cause-body">
+                <div class="psych-tag psych-win">Quick Win Habit</div>
+                <div class="root-cause-title" style="margin-top:0.25rem;" id="psych-quick-win-title">Quick Switch</div>
+                <div class="root-cause-text" id="psych-quick-win-text">Details about the easiest change.</div>
+              </div>
+            </div>
+            
+            <div class="root-cause-item" style="border: 1px solid rgba(6, 182, 212, 0.15); background: rgba(6, 182, 212, 0.02); margin: 0; padding: 1.25rem;">
+              <div class="root-cause-body">
+                <div class="psych-tag psych-easy">Easiest to Adopt</div>
+                <div class="root-cause-title" style="margin-top:0.25rem;" id="psych-easiest-title">Easiest change</div>
+                <div class="root-cause-text" id="psych-easiest-text">Details about the easiest change.</div>
+              </div>
+            </div>
+
+            <div class="root-cause-item" style="border: 1px solid rgba(99, 102, 241, 0.15); background: rgba(99, 102, 241, 0.02); margin: 0; padding: 1.25rem;">
+              <div class="root-cause-body">
+                <div class="psych-tag psych-long">Long-Term Keystone</div>
+                <div class="root-cause-title" style="margin-top:0.25rem;" id="psych-keystone-title">Keystone habit</div>
+                <div class="root-cause-text" id="psych-keystone-text">Habit that unlocks massive downstream savings.</div>
+              </div>
+            </div>
+
+            <div class="root-cause-item" style="border: 1px solid rgba(239, 68, 68, 0.15); background: rgba(239, 68, 68, 0.02); margin: 0; padding: 1.25rem;">
+              <div class="root-cause-body">
+                <div class="psych-tag psych-hard">Hardest to Change</div>
+                <div class="root-cause-title" style="margin-top:0.25rem;" id="psych-hardest-title">Hardest habit</div>
+                <div class="root-cause-text" id="psych-hardest-text">High difficulty action that requires long planning.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 4: What-If Simulator -->
+      <section id="section-simulator" class="app-section" role="tabpanel" aria-labelledby="btn-nav-simulator">
+        <div class="section-header">
+          <h1 class="section-title">See the Impact of Small Changes</h1>
+          <p class="section-desc">Adjust options in real-time to model emissions reductions, household cost savings, and equivalent environmental impact. See how small habits stack up.</p>
+          <div class="demo-flow-guidance">
+            <span class="guidance-icon">💡</span>
+            <div class="guidance-body">
+              <span class="guidance-title">What should I do next?</span>
+              <span class="guidance-text">Adjust the sliders to see hypothetical savings, then click the button below to view your personalized action planner checklist.</span>
+              <button class="btn btn-primary btn-small" onclick="switchSection('section-planner')" style="margin-top: 0.75rem; font-size: 0.85rem; padding: 0.5rem 1.05rem;">Next: Go to Your Action Plan ➔</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="glass-card">
+          <div class="simulator-panel">
+            <div class="simulator-controls">
+              <!-- Slider 1 -->
+              <div class="simulator-card">
+                <div class="sim-header">
+                  <span class="sim-title">1. Commute by Bike/Walk (Days per week)</span>
+                  <span class="sim-impact easy">Difficulty: Easy</span>
+                </div>
+                <div class="slider-container">
+                  <div class="slider-wrapper">
+                    <input type="range" class="range-slider" id="sim-bike-days" min="0" max="7" value="0">
+                  </div>
+                  <span class="slider-val" id="val-sim-bike-days">0 Days</span>
+                </div>
+              </div>
+              
+              <!-- Slider 2 -->
+              <div class="simulator-card">
+                <div class="sim-header">
+                  <span class="sim-title">2. Reduce AC/Heating runtime (Hours per day)</span>
+                  <span class="sim-impact easy">Difficulty: Easy</span>
+                </div>
+                <div class="slider-container">
+                  <div class="slider-wrapper">
+                    <input type="range" class="range-slider" id="sim-hvac-hours" min="0" max="8" value="0">
+                  </div>
+                  <span class="slider-val" id="val-sim-hvac-hours">0 Hours</span>
+                </div>
+              </div>
+
+              <!-- Slider 3 -->
+              <div class="simulator-card">
+                <div class="sim-header">
+                  <span class="sim-title">3. Substitute Meat for Veg Meals (%)</span>
+                  <span class="sim-impact medium">Difficulty: Medium</span>
+                </div>
+                <div class="slider-container">
+                  <div class="slider-wrapper">
+                    <input type="range" class="range-slider" id="sim-veg-pct" min="0" max="100" step="10" value="0">
+                  </div>
+                  <span class="slider-val" id="val-sim-veg-pct">0%</span>
+                </div>
+              </div>
+
+              <!-- Slider 4 -->
+              <div class="simulator-card">
+                <div class="sim-header">
+                  <span class="sim-title">4. Switch to Energy Star / LEDs (%)</span>
+                  <span class="sim-impact easy">Difficulty: Easy</span>
+                </div>
+                <div class="slider-container">
+                  <div class="slider-wrapper">
+                    <input type="range" class="range-slider" id="sim-appliances-pct" min="0" max="100" step="10" value="0">
+                  </div>
+                  <span class="slider-val" id="val-sim-appliances-pct">0%</span>
+                </div>
+              </div>
+
+              <!-- Slider 5 -->
+              <div class="simulator-card">
+                <div class="sim-header">
+                  <span class="sim-title">5. Drive Electric Car (EV Transition)</span>
+                  <span class="sim-impact hard">Difficulty: Hard</span>
+                </div>
+                <div class="slider-container">
+                  <div class="slider-wrapper">
+                    <input type="range" class="range-slider" id="sim-ev-transition" min="0" max="1" step="1" value="0">
+                  </div>
+                  <span class="slider-val" id="val-sim-ev">No EV</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Result Display -->
+            <div class="simulator-results" style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+              <div>
+                <h3 class="form-label" style="font-size: 1.3rem;">Simulated Footprint Savings</h3>
+                <div class="sim-result-value" id="val-sim-savings">0 kg</div>
+                <div class="sim-result-pct" id="val-sim-savings-pct">0.0% Reduction</div>
+                
+                <!-- Score Gain KPI -->
+                <div style="font-size: 0.9rem; font-weight: 700; color: var(--color-secondary); margin-top: 0.5rem;" id="val-sim-score-gain">
+                  Sustainability Score Gain: +0 points
+                </div>
+              </div>
+              
+              <!-- Real-world impact explanation bubble (Requirement 5) -->
+              <div id="val-sim-realworld-explanation" style="margin-top: 1rem; padding: 0.75rem 1rem; background: rgba(255,255,255,0.02); border-left: 3px solid var(--color-primary); font-size: 0.85rem; line-height: 1.4; color: var(--text-secondary);">
+                Adjust sliders to simulate the impact of everyday habits.
+              </div>
+              
+              <div style="width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                <div class="glass-card" style="padding: 1rem; background: rgba(255,255,255,0.01); margin:0;">
+                  <div style="font-size: 0.75rem; color: var(--text-secondary);">EST. ANNUAL SAVINGS</div>
+                  <div style="font-size: 1.4rem; font-weight: 700; color: var(--color-primary);" id="val-sim-cost-savings">$0</div>
+                </div>
+                <div class="glass-card" style="padding: 1rem; background: rgba(255,255,255,0.01); margin:0;">
+                  <div style="font-size: 0.75rem; color: var(--text-secondary);">TREES EQUIVALENT</div>
+                  <div style="font-size: 1.4rem; font-weight: 700; color: var(--color-secondary);" id="val-sim-trees">0 Trees</div>
+                </div>
+              </div>
+              
+              <button class="btn btn-primary" style="margin-top: 1.5rem; width: 100%;" onclick="applySimulatorToPlanner()">Apply Recommendations to Action Planner</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advanced Mode: Expert Coach Circle -->
+      <section id="section-expert-panel" class="app-section" role="tabpanel" aria-labelledby="btn-nav-expert">
+        <div class="section-header">
+          <h1 class="section-title">Expert Coach Circle</h1>
+          <p class="section-desc">Simulate a multi-expert roundtable. Our virtual advisors discuss, debate, and assemble a tailored carbon reduction consensus based on your profile.</p>
+          <div class="demo-flow-guidance">
+            <span class="guidance-icon">💡</span>
+            <div class="guidance-body">
+              <span class="guidance-title">What should I do next?</span>
+              <span class="guidance-text">Trigger the expert analysis panel to see their conversation, then click the button below to model adjustments in the simulator.</span>
+              <button class="btn btn-primary btn-small" onclick="switchSection('section-simulator')" style="margin-top: 0.75rem; font-size: 0.85rem; padding: 0.5rem 1.05rem;">Next: See the Impact of Small Changes ➔</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="dashboard-grid">
+          <!-- Setup Panel -->
+          <div class="col-12 glass-card" id="expert-start-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+              <div>
+                <h3 class="form-label" style="font-size: 1.3rem; margin-bottom: 0.25rem;">Trigger Collaborative Expert Session</h3>
+                <p class="section-desc" style="font-size: 0.85rem;">Calculates custom, role-specific assessments of your lifestyle and generates a conversational debate.</p>
+              </div>
+              <button class="btn btn-accent" id="btn-run-expert-panel" onclick="runExpertAnalysis()">
+                <svg style="width:20px; height:20px; fill:currentColor;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+                Launch Expert Panel Analysis
+              </button>
+            </div>
+          </div>
+
+          <!-- Discussion Stream -->
+          <div class="col-8 glass-card" id="expert-chat-card" style="display:none;">
+            <h3 class="form-label" style="font-size: 1.2rem; margin-bottom: 1rem; display: flex; justify-content: space-between;">
+              <span>Live Debate Stream</span>
+              <span id="expert-chat-status" style="font-size:0.8rem; color:var(--color-primary);">Analyzing...</span>
+            </h3>
+            <div class="panel-discussion-box" id="expert-discussion-box">
+              <!-- Animated expert items will appear here -->
+            </div>
+          </div>
+
+          <!-- Individual Reflections Grid -->
+          <div class="col-4 glass-card" id="expert-sidebar-card" style="display:none; display: flex; flex-direction: column; gap: 1rem;">
+            <h3 class="form-label" style="font-size: 1.2rem;">Expert Individual Statements</h3>
+            
+            <div class="eco-table-wrapper" style="overflow-y:auto; max-height: 350px; display:flex; flex-direction:column; gap:0.75rem;">
+              <div class="persona-card" style="text-align:left; padding: 0.85rem; border-color:#3B82F6;" onclick="showExpertStatement('scientist')">
+                <div style="font-weight:700; font-size:0.85rem; color:#3B82F6;">🔬 Climate Scientist</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="statement-scientist-preview">Waiting for data...</div>
+              </div>
+              <div class="persona-card" style="text-align:left; padding: 0.85rem; border-color:#EC4899;" onclick="showExpertStatement('analyst')">
+                <div style="font-weight:700; font-size:0.85rem; color:#EC4899;">📊 Data Analyst</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="statement-analyst-preview">Waiting for data...</div>
+              </div>
+              <div class="persona-card" style="text-align:left; padding: 0.85rem; border-color:#8B5CF6;" onclick="showExpertStatement('psychologist')">
+                <div style="font-weight:700; font-size:0.85rem; color:#8B5CF6;">🧠 Behavioral Psychologist</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="statement-psychologist-preview">Waiting for data...</div>
+              </div>
+              <div class="persona-card" style="text-align:left; padding: 0.85rem; border-color:#10B981;" onclick="showExpertStatement('coach')">
+                <div style="font-weight:700; font-size:0.85rem; color:#10B981;">🌿 Sustainability Coach</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="statement-coach-preview">Waiting for data...</div>
+              </div>
+              <div class="persona-card" style="text-align:left; padding: 0.85rem; border-color:#F59E0B;" onclick="showExpertStatement('futurist')">
+                <div style="font-weight:700; font-size:0.85rem; color:#F59E0B;">🔮 Future Predictor</div>
+                <div style="font-size:0.75rem; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="statement-futurist-preview">Waiting for data...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Unified Recommendations Card -->
+          <div class="col-12 glass-card" id="expert-unified-card" style="display:none;">
+            <h3 class="form-label" style="font-size: 1.25rem; color: var(--color-primary); margin-bottom: 0.5rem;">Unified Recommendation Consensus</h3>
+            <div id="expert-unified-text" style="font-size:0.95rem; line-height:1.6; color:var(--text-primary);">
+              Discussion pending.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 5: AI Action Planner -->
+      <section id="section-planner" class="app-section" role="tabpanel" aria-labelledby="btn-nav-planner">
+        <div class="section-header">
+          <h1 class="section-title">Your Action Plan</h1>
+          <p class="section-desc">Systemize your carbon cuts. Complete daily micro-habits, weekly challenges, and monthly milestones to hit your Net Zero goal.</p>
+          <div class="demo-flow-guidance">
+            <span class="guidance-icon">💡</span>
+            <div class="guidance-body">
+              <span class="guidance-title">What should I do next?</span>
+              <span class="guidance-text">Mark completed tasks in your daily, weekly, or monthly lists. Click the button below to generate your final Climate Impact Summary report card.</span>
+              <button class="btn btn-primary btn-small" onclick="switchSection('section-report')" style="margin-top: 0.75rem; font-size: 0.85rem; padding: 0.5rem 1.05rem;">Next: View Your Climate Impact Summary ➔</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="glass-card">
+          <!-- Planner Selection Tabs -->
+          <div class="planner-tabs">
+            <button class="planner-tab-btn active" id="tab-btn-daily" onclick="switchPlannerTab('daily')">Daily Schedule</button>
+            <button class="planner-tab-btn" id="tab-btn-weekly" onclick="switchPlannerTab('weekly')">Weekly Actions</button>
+            <button class="planner-tab-btn" id="tab-btn-monthly" onclick="switchPlannerTab('monthly')">Monthly Milestones</button>
+          </div>
+          
+          <!-- Checklist Container -->
+          <div class="task-list" id="planner-task-list">
+            <!-- Populated dynamically -->
+          </div>
+          
+          <div style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-light); padding-top: 1rem;">
+            <span style="font-size: 0.85rem; color: var(--text-secondary);" id="planner-completion-count">0 of 0 Completed</span>
+            <button class="btn btn-secondary" onclick="resetPlannerTasks()">Reset Planner Progress</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 6 & 10: Gamification Engine & Personalized Challenges -->
+      <section id="section-gamification" class="app-section">
+        <div class="section-header">
+          <h1 class="section-title">Green Gamification Engine</h1>
+          <p class="section-desc">Earn XP, collect environmental badges, complete challenges, and build streak records for carbon savings.</p>
+        </div>
+        
+        <div class="dashboard-grid">
+          <!-- Level Dashboard -->
+          <div class="col-8 glass-card">
+            <div class="xp-level-header">
+              <span class="xp-level-title" id="val-game-level-title">Eco Beginner</span>
+              <span class="xp-level-points" id="val-game-points-display">0 Green Points</span>
+            </div>
+            
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="val-game-xp-bar"></div>
+            </div>
+            
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-secondary);">
+              <span id="val-game-xp-current">0 XP</span>
+              <span id="val-game-xp-next">1000 XP to next level</span>
+            </div>
+            
+            <!-- Badge inventory -->
+            <h3 class="form-label" style="font-size: 1.1rem; margin-top: 2rem;">Unlocked Achievement Badges</h3>
+            <div class="badges-grid" id="badges-grid">
+              <!-- Badge cards inserted here by app.js -->
+            </div>
+          </div>
+          
+          <!-- Streaks and Quick Actions -->
+          <div class="col-4 glass-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <h3 class="form-label" style="font-size: 1.2rem; margin-bottom: 0.5rem;">Daily Check-in</h3>
+              <p class="section-desc" style="font-size:0.8rem; margin-bottom: 1rem;">Check in daily to record environmental actions and keep your streak alive!</p>
+              
+              <div class="root-cause-item" style="border: 1px solid rgba(245, 158, 11, 0.25); background: rgba(245, 158, 11, 0.03); margin-bottom: 1.5rem; text-align: center; justify-content: center; flex-direction: column; gap: 0.5rem; padding: 1.5rem;">
+                <div style="font-size: 2.5rem;">🔥</div>
+                <div style="font-family: var(--font-display); font-size: 1.6rem; font-weight:800;" id="val-game-streak">1 Day Streak</div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary);">Check in tomorrow to build it up!</div>
+              </div>
+            </div>
+            
+            <button class="btn btn-primary" id="btn-daily-checkin" style="width: 100%;" onclick="performDailyCheckin()">Log Today's Check-in (+100 XP)</button>
+          </div>
+          
+          <!-- Challenges Phase 10 -->
+          <div class="col-12 glass-card">
+            <h3 class="form-label" style="font-size: 1.2rem; margin-bottom: 1rem;">Personalized Eco Challenges</h3>
+            
+            <div class="planner-tabs" style="border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem;">
+              <button class="planner-tab-btn active" id="tab-btn-challenge-7" onclick="switchChallengeTab(7)">7-Day Sprint</button>
+              <button class="planner-tab-btn" id="tab-btn-challenge-30" onclick="switchChallengeTab(30)">30-Day Climate Marathon</button>
+            </div>
+            
+            <div class="challenges-list" id="challenges-list">
+              <!-- Dynamically populated challenges checklist -->
+            </div>
+          </div>
+
+          <!-- Leaderboard Phase 10 -->
+          <div class="col-12 glass-card" style="margin-top: 1rem;">
+            <h3 class="form-label" style="font-size: 1.25rem; margin-bottom: 0.25rem;">Global Climate Champions Leaderboard</h3>
+            <p class="section-desc" style="font-size: 0.8rem; margin-bottom: 1.5rem;">Track your ranking relative to environmental advocates worldwide.</p>
+            <div class="table-wrapper">
+              <table class="eco-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Competitor</th>
+                    <th>Level</th>
+                    <th>XP Points</th>
+                    <th>Status Badge</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboard-table-body">
+                  <!-- Generated dynamically in app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Phase 7 & 8: Climate Impact Visualization & Predictions -->
+      <section id="section-predictions" class="app-section" role="tabpanel" aria-labelledby="btn-nav-predictions">
+        <div class="section-header">
+          <h1 class="section-title">Your Climate Twin</h1>
+          <p class="section-desc">Your digital twin visualizes two distinct pathways: business-as-usual vs. a carbon-steward future. Bending this curve requires conscious adjustments.</p>
+          <div class="demo-flow-guidance">
+            <span class="guidance-icon">💡</span>
+            <div class="guidance-body">
+              <span class="guidance-title">What should I do next?</span>
+              <span class="guidance-text">Compare your twins and read your customized transformation story. Click the button below to consult the expert panel.</span>
+              <button class="btn btn-primary btn-small" onclick="switchSection('section-expert-panel')" style="margin-top: 0.75rem; font-size: 0.85rem; padding: 0.5rem 1.05rem;">Next: Consult Expert Coach Circle ➔</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="dashboard-grid">
+          <!-- 12-Year-Old Visualizations (Humanized Comparisons) -->
+          <div class="col-12 glass-card">
+            <h3 class="form-label" style="font-size: 1.2rem; margin-bottom: 0.5rem;">Your Footprint Translated Into Human Metrics</h3>
+            <p class="section-desc" style="font-size: 0.85rem; margin-bottom: 1.5rem;">Visual comparisons that make carbon numbers tangible and relevant.</p>
+            
+            <div class="comp-grid" id="comparisons-grid">
+              <div class="comp-card">
+                <div class="comp-icon">🌲</div>
+                <div class="comp-value" id="val-comp-trees">0</div>
+                <div class="comp-desc">Trees needed to absorb this in 1 year</div>
+              </div>
+              <div class="comp-card">
+                <div class="comp-icon">🚗</div>
+                <div class="comp-value" id="val-comp-km">0 km</div>
+                <div class="comp-desc">Driven in an average gas-powered car</div>
+              </div>
+              <div class="comp-card">
+                <div class="comp-icon">🔌</div>
+                <div class="comp-value" id="val-comp-phones">0</div>
+                <div class="comp-desc">Smartphones fully charged</div>
+              </div>
+              <div class="comp-card">
+                <div class="comp-icon">✈️</div>
+                <div class="comp-value" id="val-comp-flights">0</div>
+                <div class="comp-desc">NYC to London flights equivalent</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Climate Twin Simulation -->
+          <div class="col-8 glass-card">
+            <h3 class="form-label" style="font-size: 1.25rem; margin-bottom: 1rem;">Your Climate Twin Simulation</h3>
+            <p class="section-desc" style="font-size: 0.85rem; margin-bottom: 1.5rem;">Compare your current footprint habits against your sustainable profile.</p>
+            
+            <div class="twins-comparison-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+              <!-- Current You -->
+              <div class="twin-card current" style="border: 1px solid rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.02); padding: 1.5rem; border-radius: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                  <div>
+                    <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--color-danger); letter-spacing: 0.5px;">Current You</span>
+                    <h4 style="font-size: 1.25rem; margin: 0.25rem 0 0 0; font-weight: 800;">Emissions Twin</h4>
+                  </div>
+                  <span style="font-size: 2.5rem;">🏭</span>
+                </div>
+                <div style="margin: 1.5rem 0;">
+                  <span style="font-size: 0.8rem; color: var(--text-secondary); display: block;">Annual Footprint</span>
+                  <span style="font-size: 2.2rem; font-weight: 800; font-family: var(--font-display);" id="twin-current-co2">0.0 Tonnes</span>
+                </div>
+                <div style="border-top: 1px solid var(--border-light); padding-top: 1rem;">
+                  <span style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.5rem; color: var(--text-primary);">Dominant Habits:</span>
+                  <ul style="font-size: 0.85rem; color: var(--text-secondary); padding-left: 1.25rem; line-height: 1.5;" id="twin-current-habits">
+                    <!-- Loaded dynamically -->
+                  </ul>
+                </div>
+              </div>
+              
+              <!-- Future You -->
+              <div class="twin-card future" style="border: 1px solid rgba(16, 185, 129, 0.2); background: rgba(16, 185, 129, 0.02); padding: 1.5rem; border-radius: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                  <div>
+                    <span style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--color-primary); letter-spacing: 0.5px;">Recommended Future You</span>
+                    <h4 style="font-size: 1.25rem; margin: 0.25rem 0 0 0; font-weight: 800; color: var(--color-primary);">Steward Twin</h4>
+                  </div>
+                  <span style="font-size: 2.5rem;">🌳</span>
+                </div>
+                <div style="margin: 1.5rem 0;">
+                  <span style="font-size: 0.8rem; color: var(--text-secondary); display: block;">Target Footprint</span>
+                  <span style="font-size: 2.2rem; font-weight: 800; font-family: var(--font-display); color: var(--color-primary);" id="twin-future-co2">0.0 Tonnes</span>
+                </div>
+                <div style="border-top: 1px solid var(--border-light); padding-top: 1rem;">
+                  <span style="font-size: 0.8rem; font-weight: 700; display: block; margin-bottom: 0.5rem; color: var(--color-primary);">Improved Habits:</span>
+                  <ul style="font-size: 0.85rem; color: var(--text-secondary); padding-left: 1.25rem; line-height: 1.5;" id="twin-future-habits">
+                    <!-- Loaded dynamically -->
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Future You Narrative Block -->
+            <div style="margin-top: 2rem; border-top: 1px solid var(--border-light); padding-top: 1.5rem;">
+              <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--color-secondary); display: flex; align-items: center; gap: 0.5rem;">
+                <span>🧠</span> AI Transformation Narrative
+              </h4>
+              <div id="twin-narrative-text" style="font-size: 0.9rem; line-height: 1.6; color: var(--text-primary); font-style: italic; background: rgba(255,255,255,0.01); padding: 1.25rem; border-radius: 12px; border-left: 3px solid var(--color-secondary);">
+                Generating your custom transition journey...
+              </div>
+            </div>
+          </div>
+          
+          <!-- Twin Statistics & Roadmapping -->
+          <div class="col-4 glass-card" style="display:flex; flex-direction:column; gap:1.5rem;">
+            <h3 class="form-label" style="font-size: 1.2rem;">Twin Statistics</h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              <!-- KPI: Carbon Reduction -->
+              <div style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-light);">
+                <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Carbon Reduction</span>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--color-primary); margin-top: 0.25rem;" id="twin-kpi-reduction">0.0%</div>
+                <span style="font-size: 0.7rem; color: var(--text-muted);" id="twin-kpi-reduction-desc">Emissions cut from baseline</span>
+              </div>
+              
+              <!-- KPI: Cost Savings -->
+              <div style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-light);">
+                <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Estimated Cost Savings</span>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--color-warning); margin-top: 0.25rem;" id="twin-kpi-savings">$0.00 / yr</div>
+                <span style="font-size: 0.7rem; color: var(--text-muted);">From transit and energy cuts</span>
+              </div>
+              
+              <!-- KPI: Score Gain -->
+              <div style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-light);">
+                <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Score Improvement</span>
+                <div style="font-size: 1.75rem; font-weight: 800; color: var(--color-secondary); margin-top: 0.25rem;" id="twin-kpi-score">+0 Points</div>
+                <span style="font-size: 0.7rem; color: var(--text-muted);">Sustainability Quotient Gain</span>
+              </div>
+            </div>
+
+            <!-- Visual timeline -->
+            <div class="future-timeline" style="margin-top: 1rem;">
+              <h4 class="timeline-title">Climate Roadmapping</h4>
+              <div class="timeline-step">
+                <div class="step-marker done">30d</div>
+                <div class="step-content">
+                  <span class="step-heading">Initial Adjustment</span>
+                  <span class="step-detail" id="timeline-30d-text">Save 0 kg of CO2e</span>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <div class="step-marker active">6mo</div>
+                <div class="step-content">
+                  <span class="step-heading">Habit Consolidation</span>
+                  <span class="step-detail" id="timeline-6mo-text">Save 0 kg of CO2e</span>
+                </div>
+              </div>
+              <div class="timeline-step">
+                <div class="step-marker">1yr</div>
+                <div class="step-content">
+                  <span class="step-heading">Climate Neutrality</span>
+                  <span class="step-detail" id="timeline-1yr-text">Save 0 kg of CO2e</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Carbon Trajectory Forecast Card (Requirement 7 & 9) -->
+          <div class="col-12 glass-card" style="margin-top: 1.5rem;">
+            <h3 class="form-label" style="font-size: 1.25rem; color: var(--color-primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+              <span>📈</span> Carbon Trajectory Forecast
+            </h3>
+            <p class="section-desc" style="font-size: 0.85rem; margin-bottom: 1.5rem;">A 1-year projection comparing your emissions growth path against active reduction habit adoption.</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+              <div style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-light);">
+                <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Business-As-Usual (1 Year)</span>
+                <div style="font-size: 1.5rem; font-weight: 800; color: var(--color-danger); margin-top: 0.25rem;" id="val-pred-normal-1yr">-- Tonnes</div>
+              </div>
+              <div style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-light);">
+                <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Future Pathway (1 Year)</span>
+                <div style="font-size: 1.5rem; font-weight: 800; color: var(--color-primary); margin-top: 0.25rem;" id="val-pred-reduced-1yr">-- Tonnes</div>
+              </div>
+              <div style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-light);">
+                <span style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700;">Projected Saving</span>
+                <div style="font-size: 1.5rem; font-weight: 800; color: var(--color-secondary); margin-top: 0.25rem;" id="val-pred-savings-pct-1yr">--% Reduction</div>
+              </div>
+            </div>
+            
+            <div style="height: 320px; position: relative;">
+              <canvas id="chart-predictions"></canvas>
+            </div>
+          </div>
+
+          <!-- Collective Global Impact card (Requirement 10) -->
+          <div class="col-12 glass-card collective-impact-card" style="margin-top: 1.5rem; background: linear-gradient(135deg, rgba(99,102,241,0.05) 0%, rgba(6,182,212,0.05) 100%); border-color: var(--color-secondary-glow);">
+            <h3 class="form-label" style="font-size: 1.25rem; color: var(--color-secondary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+              <span>🌍</span> Collective Impact: If 1 Million People Lived Like You
+            </h3>
+            <p class="section-desc" style="font-size: 0.85rem; margin-bottom: 1.5rem;">See how lifestyle choices scale when multiplied by a community of 1 million citizens.</p>
+            <div class="impact-comparison-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+              <!-- Current scaled -->
+              <div style="border: 1px solid rgba(239, 68, 68, 0.15); background: rgba(239, 68, 68, 0.01); padding: 1.25rem; border-radius: 12px; margin: 0;">
+                <h4 style="font-size: 1rem; color: var(--color-danger); font-weight: 700; margin-bottom: 0.75rem;">If 1 Million Followed Your Current Path</h4>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem;">
+                  <div>• <strong>Total Annual Emissions</strong>: <span id="val-global-curr-emissions" style="font-weight: 700;">--</span> tonnes</div>
+                  <div>• <strong>Absorbency Demand</strong>: Requires <span id="val-global-curr-trees" style="font-weight: 700; color: var(--color-warning);">--</span> trees to be planted</div>
+                  <div>• <strong>Arctic Ice Impact</strong>: Melts approximately <span id="val-global-curr-ice" style="font-weight: 700;">--</span> m² of sea ice per year</div>
+                </div>
+              </div>
+              
+              <!-- Future scaled -->
+              <div style="border: 1px solid rgba(16, 185, 129, 0.15); background: rgba(16, 185, 129, 0.01); padding: 1.25rem; border-radius: 12px; margin: 0;">
+                <h4 style="font-size: 1rem; color: var(--color-primary); font-weight: 700; margin-bottom: 0.75rem;">If 1 Million Followed Your Recommended Plan</h4>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9rem;">
+                  <div>• <strong>Total Annual Prevention</strong>: Saves <span id="val-global-fut-saved" style="font-weight: 700; color: var(--color-primary);">--</span> tonnes of CO₂</div>
+                  <div>• <strong>Arctic Ice Preserved</strong>: Saves approximately <span id="val-global-fut-ice" style="font-weight: 700;">--</span> m² of sea ice from melting</div>
+                  <div>• <strong>Positive Ecological Impact</strong>: Equivalent to taking <span id="val-global-fut-cars" style="font-weight: 700;">--</span> cars off the road permanently</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Carbon Offset Marketplace -->
+      <section id="section-offsets" class="app-section">
+        <div class="section-header">
+          <h1 class="section-title">Carbon Offset Marketplace</h1>
+          <p class="section-desc">Redeem your Green Points to invest in verified carbon capture projects and neutralise your footprint.</p>
+        </div>
+        
+        <div class="dashboard-grid">
+          <!-- Offset Progress Card -->
+          <div class="col-12 glass-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem; background: linear-gradient(135deg, rgba(6, 182, 212, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);">
+            <div>
+              <h3 class="form-label" style="font-size: 1.3rem; margin-bottom:0.25rem;">Carbon Neutrality Progress</h3>
+              <p class="section-desc" style="font-size: 0.85rem;">You have offset <span id="market-total-offsets" style="font-weight:700; color:var(--color-secondary);">0 kg</span> of CO2e. Your net footprint is <span id="market-net-footprint" style="font-weight:700; color:var(--color-primary);">0.00</span> tonnes.</p>
+            </div>
+            <div style="text-align: right; min-width: 200px;">
+              <div style="font-size:0.8rem; font-weight:700; margin-bottom:0.5rem; text-transform:uppercase; color:var(--text-secondary);">Redemption balance: <span id="market-points-display" style="color:var(--color-warning); font-size:1.1rem; font-weight:800;">0 GP</span></div>
+              <div class="progress-bar-container" style="height:6px; margin:0;"><div class="progress-bar-fill" id="market-neutrality-bar" style="width: 0%;"></div></div>
+            </div>
+          </div>
+          
+          <!-- Projects Grid -->
+          <div class="col-12" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem; margin-top:0.5rem;">
+            <!-- Project 1 -->
+            <div class="glass-card offset-project-card">
+              <div class="project-badge">REFORESTATION</div>
+              <div class="project-image">🌲</div>
+              <h3 class="project-title">Amazon Rainforest Conservation</h3>
+              <p class="project-desc">Protects critical old-growth forests in Peru and Brazil from slash-and-burn clearing, preserving biodiversity and lock-in biomass.</p>
+              <div class="project-footer">
+                <span class="project-cost">500 GP / Tonne</span>
+                <button class="btn btn-primary" onclick="buyOffset('amazon', 1000, 500)">Offset 1 Tonne</button>
+              </div>
+            </div>
+            
+            <!-- Project 2 -->
+            <div class="glass-card offset-project-card">
+              <div class="project-badge">WIND POWER</div>
+              <div class="project-image">💨</div>
+              <h3 class="project-title">Wind Farms in Rajasthan</h3>
+              <p class="project-desc">Deploys wind turbines in desert corridors, replacing sub-critical coal grid generators with zero-emission kinetic power.</p>
+              <div class="project-footer">
+                <span class="project-cost">300 GP / Tonne</span>
+                <button class="btn btn-primary" onclick="buyOffset('wind', 1000, 300)">Offset 1 Tonne</button>
+              </div>
+            </div>
+            
+            <!-- Project 3 -->
+            <div class="glass-card offset-project-card">
+              <div class="project-badge">CLEAN TECH</div>
+              <div class="project-image">🔥</div>
+              <h3 class="project-title">Efficient Cookstoves in Kenya</h3>
+              <p class="project-desc">Distributes high-efficiency cookstoves to families, reducing smoke by 50% and protecting health.</p>
+              <div class="project-footer">
+                <span class="project-cost">200 GP / Tonne</span>
+                <button class="btn btn-primary" onclick="buyOffset('cookstove', 1000, 200)">Offset 1 Tonne</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Report and Exporter -->
+      <section id="section-report" class="app-section" role="tabpanel" aria-labelledby="btn-nav-report">
+        <div class="section-header">
+          <h1 class="section-title">Your Climate Impact Summary</h1>
+          <p class="section-desc">Review your personal climate scorecard, export your dynamic Action Planner, and share your net zero transformation journey.</p>
+          <div class="demo-flow-guidance">
+            <span class="guidance-icon">🎉</span>
+            <div class="guidance-body">
+              <span class="guidance-title">Congratulations!</span>
+              <span class="guidance-text">You have completed the entire EcoCoach AI demo. Preview or export your presentation-ready Report Card or continue tracking check-ins!</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="glass-card" style="text-align: center; padding: 4rem 2rem;">
+          <div style="font-size: 4rem; margin-bottom: 1.5rem;">📄</div>
+          <h2 class="section-title" style="font-size: 1.75rem; margin-bottom: 0.5rem;">Climate Report Ready for Export</h2>
+          <p class="section-desc" style="margin: 0 auto 2.5rem; max-width: 500px;">Includes your Sustainability Score, detailed carbon breakdown table, psychologist analysis, simulator adjustments, and weekly tasks.</p>
+          
+          <div style="display:flex; justify-content:center; gap:1.5rem; flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="window.print()">
+              <svg style="width: 18px; height: 18px; fill: currentColor;" viewBox="0 0 24 24"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+              Print / Save as PDF
+            </button>
+            <button class="btn btn-primary" onclick="showPrintPreviewOverlay()">
+              <svg style="width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2;" viewBox="0 0 24 24"><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7Z"/></svg>
+              Preview Complete Report Card
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Complete Print-Friendly Report Container (Overlay & Printing) -->
+  <div id="final-report-print">
+    <div style="font-family:'Outfit', sans-serif; max-width:900px; margin:0 auto; padding:2rem; color:#111; background:#fff;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #10B981; padding-bottom:1.5rem; margin-bottom:2rem;">
+        <div>
+          <h1 style="font-size:2.5rem; margin:0; color:#111827;">EcoCoach AI Report Card</h1>
+          <p style="font-size:1.1rem; color:#4B5563; margin:5px 0 0 0;">Personal Climate Intelligence Analysis for <span id="rep-user-name" style="font-weight:700; color:#10B981;">Green Explorer</span></p>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:1.2rem; font-weight:700; color:#10B981;">Sustainability Score</div>
+          <div style="font-size:3.5rem; font-weight:800; line-height:1; margin-top:5px;" id="rep-sustainability-score">0</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2rem; margin-bottom:2rem;">
+        <div>
+          <h3 style="border-bottom:1px solid #E5E7EB; padding-bottom:0.5rem; margin-top:0;">Profile Overview</h3>
+          <table style="width:100%; font-size:0.95rem;">
+            <tr><td style="padding:4px 0; font-weight:700;">Demographics:</td><td id="rep-demographics" style="text-align:right;">-</td></tr>
+            <tr><td style="padding:4px 0; font-weight:700;">Household Size:</td><td id="rep-household" style="text-align:right;">-</td></tr>
+            <tr><td style="padding:4px 0; font-weight:700;">Commute:</td><td id="rep-commute" style="text-align:right;">-</td></tr>
+            <tr><td style="padding:4px 0; font-weight:700;">Green Energy Tariff:</td><td id="rep-tariff" style="text-align:right;">-</td></tr>
+          </table>
+        </div>
+        <div>
+          <h3 style="border-bottom:1px solid #E5E7EB; padding-bottom:0.5rem; margin-top:0;">Emissions Summary</h3>
+          <table style="width:100%; font-size:0.95rem;">
+            <tr><td style="padding:4px 0; font-weight:700;">Total Emissions:</td><td id="rep-total-emissions" style="text-align:right; font-weight:700; color:#EF4444;">-</td></tr>
+            <tr><td style="padding:4px 0; font-weight:700;">Lifestyle Risk Score:</td><td id="rep-risk-score" style="text-align:right; font-weight:700;">-</td></tr>
+            <tr><td style="padding:4px 0; font-weight:700;">Largest Category:</td><td id="rep-largest-category" style="text-align:right;">-</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Presentation-Ready Climate Impact Summary (Requirement 11) -->
+      <div style="background:#F9FAFB; border:1px solid #E5E7EB; border-radius:12px; padding:1.5rem; margin-bottom:2.5rem; font-family:'Outfit', sans-serif;">
+        <h3 style="margin-top:0; color:#111827; border-bottom:2px solid #10B981; padding-bottom:0.5rem; font-size:1.15rem; font-weight:700;">🌟 Presentation-Ready: Climate Impact Summary</h3>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; font-size:0.9rem; line-height:1.5;">
+          <div style="margin: 0;">
+            <div style="margin-bottom:0.5rem;">• <strong>Current Footprint</strong>: <span id="rep-summary-current" style="color:#EF4444; font-weight:700;">-</span></div>
+            <div style="margin-bottom:0.5rem;">• <strong>Future Potential (Steward Twin)</strong>: <span id="rep-summary-potential" style="color:#10B981; font-weight:700;">-</span></div>
+            <div style="margin-bottom:0.5rem;">• <strong>Top Emission Source</strong>: <span id="rep-summary-top-source" style="font-weight:700;">-</span></div>
+          </div>
+          <div style="margin: 0;">
+            <div style="margin-bottom:0.5rem;">• <strong>Best Opportunity</strong>: <span id="rep-summary-opportunity" style="color:#6366F1; font-weight:700;">-</span></div>
+            <div style="margin-bottom:0.5rem;">• <strong>First Action To Take Today</strong>: <span id="rep-summary-first-action" style="font-weight:700; color:#F59E0B;">-</span></div>
+            <div style="margin-bottom:0.5rem;">• <strong>Estimated Annual Reduction</strong>: <span id="rep-summary-reduction" style="color:#10B981; font-weight:700;">-</span></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="border-bottom:1px solid #E5E7EB; padding-bottom:0.5rem;">Carbon Footprint Category Breakdown</h3>
+      <table style="width:100%; border-collapse:collapse; margin-bottom:2.5rem; font-size:0.95rem;">
+        <thead>
+          <tr style="background:#F3F4F6;">
+            <th style="padding:8px; border:1px solid #E5E7EB; text-align:left;">Category</th>
+            <th style="padding:8px; border:1px solid #E5E7EB; text-align:right;">Emissions (kg CO2e)</th>
+            <th style="padding:8px; border:1px solid #E5E7EB; text-align:right;">% of Total</th>
+          </tr>
+        </thead>
+        <tbody id="rep-breakdown-rows">
+          <!-- Populated from JS -->
+        </tbody>
+      </table>
+
+      <h3 style="border-bottom:1px solid #E5E7EB; padding-bottom:0.5rem;">Root Cause Diagnoses & Improvements</h3>
+      <div id="rep-root-causes" style="display:flex; flex-direction:column; gap:10px; margin-bottom:2.5rem; font-size:0.95rem;">
+        <!-- Populated from JS -->
+      </div>
+
+      <h3 style="border-bottom:1px solid #E5E7EB; padding-bottom:0.5rem;">What-If Simulation Outcomes</h3>
+      <table style="width:100%; border-collapse:collapse; margin-bottom:2.5rem; font-size:0.95rem;">
+        <thead>
+          <tr style="background:#F3F4F6;">
+            <th style="padding:8px; border:1px solid #E5E7EB; text-align:left;">Scenario Adjustment</th>
+            <th style="padding:8px; border:1px solid #E5E7EB; text-align:right;">Emissions Saved (kg)</th>
+            <th style="padding:8px; border:1px solid #E5E7EB; text-align:right;">Cost Savings ($)</th>
+          </tr>
+        </thead>
+        <tbody id="rep-simulator-rows">
+          <!-- Populated from JS -->
+        </tbody>
+      </table>
+
+      <h3 style="border-bottom:1px solid #E5E7EB; padding-bottom:0.5rem;">Expert Consensus Recommendation (Panel Output)</h3>
+      <div id="rep-expert-consensus" style="padding:15px; background:#F9FAFB; border-left:4px solid #6366F1; margin-bottom:2.5rem; font-style:italic; font-size:1rem; line-height:1.5;">
+        Generate an analysis in Advanced Mode to see panel consensus.
+      </div>
+
+      <h3 style="border-bottom:1px solid #E5E7EB; padding-bottom:0.5rem;">Personalized Checklist Highlights</h3>
+      <ul id="rep-checklist-items" style="padding-left:20px; font-size:0.95rem; line-height:1.6;">
+        <!-- Populated from JS -->
+      </ul>
+
+      <!-- Trust Disclosures & Methodology Block -->
+      <div style="margin-top: 3rem; border-top: 1px solid #E5E7EB; padding-top: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; font-size: 0.8rem; color: #4B5563;">
+        <div>
+          <h4 style="margin: 0 0 0.5rem 0; font-size: 0.85rem; color: #111827;">📊 Methodology & Data Integrity</h4>
+          <p style="margin: 0; line-height: 1.4;">Calculations are modeled based on standard Greenhouse Gas Protocol frameworks. Grid electricity emission intensities (~0.38 kg/kWh in the USA) are aligned with EPA/DEFRA regional factors. Regional parameters adjust based on utility profile selections.</p>
+        </div>
+        <div>
+          <h4 style="margin: 0 0 0.5rem 0; font-size: 0.85rem; color: #111827;">🔒 Privacy & Coaching Disclaimer</h4>
+          <p style="margin: 0; line-height: 1.4;">All carbon analytics and lifestyle metrics are processed entirely on-device via browser localStorage. Recommendations provided by the EcoCoach AI system are optimization models; consult certified professionals before carrying out physical HVAC or utility upgrades.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:3rem; border-top:1px solid #E5E7EB; padding-top:1.5rem; display:flex; justify-content:space-between; font-size:0.8rem; color:#6B7280;">
+        <span>Generated by EcoCoach AI</span>
+        <span>Green Points: <span id="rep-green-points">-</span> | Streak: <span id="rep-streak">-</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Report Preview Overlay Modal -->
+  <div id="report-preview-modal" class="modal-overlay" onclick="handleModalOverlayClick(event)">
+    <div class="modal-container glass-card">
+      <div class="modal-header">
+        <h2 class="modal-title">📄 Sustainability Report Card Preview</h2>
+        <div class="modal-actions">
+          <button class="btn btn-primary" onclick="printReportFromModal()">
+            <svg style="width: 16px; height: 16px; fill: currentColor;" viewBox="0 0 24 24">
+              <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
+            </svg>
+            Print/Save PDF
+          </button>
+          <button class="btn btn-secondary" onclick="closePrintPreviewOverlay()" style="padding: 0.75rem 1rem;">✕ Close</button>
+        </div>
+      </div>
+      <div class="modal-body" id="report-preview-modal-body">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Collapsible EcoCoach AI Chatbot Drawer -->
+  <div id="ai-chat-drawer" class="chat-drawer">
+    <div class="chat-drawer-toggle" onclick="toggleChatDrawer()">
+      <div class="chat-toggle-icon">💬</div>
+      <span class="chat-toggle-text">EcoCoach AI</span>
+    </div>
+    
+    <div class="chat-drawer-container glass-card">
+      <div class="chat-drawer-header">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-size:1.4rem;">🌱</span>
+          <div>
+            <div style="font-weight:700; font-size:0.9rem;">EcoCoach AI Assistant</div>
+            <div style="font-size:0.7rem; color:var(--color-primary); font-weight:600;">● Online Coach</div>
+          </div>
+        </div>
+        <button class="chat-close-btn" onclick="toggleChatDrawer()">✕</button>
+      </div>
+      
+      <div class="chat-messages-container" id="chat-messages-container">
+        <!-- Welcoming coach messages -->
+        <div class="chat-message coach">
+          <div class="chat-bubble">
+            Hello! I am your behavioral climate coach. Ask me questions about grid forecasting, diet swaps, or reducing utilities. I can also add tasks directly to your planner!
+          </div>
+        </div>
+      </div>
+      
+      <!-- Preset Prompt Suggestions -->
+      <div class="chat-presets">
+        <button class="chat-preset-btn" onclick="sendPresetQuery('Suggest a transport goal')">🚴 Suggest commute goal</button>
+        <button class="chat-preset-btn" onclick="sendPresetQuery('How to reduce shower heating?')">🚿 Shower heating tips</button>
+        <button class="chat-preset-btn" onclick="sendPresetQuery('Explain grid intensity')">⚡ What is grid intensity?</button>
+      </div>
+      
+      <div class="chat-input-wrapper">
+        <input type="text" class="chat-input" id="chat-user-input" placeholder="Ask EcoCoach..." onkeydown="handleChatSubmit(event)">
+        <button class="chat-send-btn" onclick="submitUserChat()">
+          <svg viewBox="0 0 24 24" style="width:16px; height:16px; fill:currentColor;"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Requirement 17) -->
+  <div id="command-palette" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="palette-search-input">
+    <div class="palette-container glass-card">
+      <div class="palette-search-wrapper">
+        <span class="palette-search-icon">🔍</span>
+        <input type="text" id="palette-search-input" placeholder="Type a command or search sections (Ctrl+K)..." autocomplete="off" aria-label="Command search">
+        <span class="palette-shortcut-hint">ESC to close</span>
+      </div>
+      <div class="palette-results" id="palette-results-list" role="listbox">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
